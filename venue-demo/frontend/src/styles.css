@@ -4,3 +4,8 @@ a { text-decoration: none; }
 .container { max-width: 1200px; margin: 0 auto; padding: 1rem; }
 .card { background: white; border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.06); padding: 1rem; }
 .muted { color: #6b7280; }
+.booking-event {
+    border-radius: 6px;
+    padding: 2px 4px;
+    font-weight: 500;
+  }

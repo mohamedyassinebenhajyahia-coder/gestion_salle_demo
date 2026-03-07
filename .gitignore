@@ -1,0 +1,20 @@
+# IntelliJ
+.idea
+*.iml
+
+# Node
+node_modules
+dist
+build
+
+# Java
+target
+
+# fichiers générés
+backend/storage
+
+# environment
+.env
+
+# logs
+*.log

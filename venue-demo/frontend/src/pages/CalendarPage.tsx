@@ -148,16 +148,17 @@ export default function CalendarPage() {
   
         return {
           id: String(i.id),
-          title: `${i.customerName ?? ''} • ${i.roomName ?? ''} `,
+          title: `${i.customerName ?? ''} • ${i.roomName ?? ''}`,
           start,
           end,
           allDay: false,
           backgroundColor: bg,
           borderColor: bg,
           textColor: '#fff',
+          display: 'block',
+          classNames: ['booking-event'],
           extendedProps: {
             status: i.status,
-            // on garde les vrais horaires en props (utile popup)
             realStart: i.start,
             realEnd: i.end,
           },
@@ -267,20 +268,26 @@ export default function CalendarPage() {
       }
   
       // 2) créer réservation CONFIRMED
-      const created = await bookingsApi.create({
-        roomId: form.roomId,
-        customerId,
-        start: toLocalDateTimeString(start),
-        end: toLocalDateTimeString(end),
-        status: 'CONFIRMED',
-        totalPrice: form.totalPrice,
-        depositAmount: form.depositAmount,
-        notes: form.notes
-      })
+      const status: BookingStatus =
+  form.depositAmount === 0 ? 'OPTION' : 'CONFIRMED'
+
+const created = await bookingsApi.create({
+  roomId: form.roomId,
+  customerId,
+  start: toLocalDateTimeString(start),
+  end: toLocalDateTimeString(end),
+  status,
+  totalPrice: form.totalPrice,
+  depositAmount: form.depositAmount,
+  notes: form.notes
+})
   
       // 3) générer contrat PDF auto
       const doc = await documentsApi.generateContract(created.id)
-  
+      if (range) {
+        await loadRange(range.from, range.to)
+      }
+      
       // 4) fermer popup
       setOpen(false)
   
@@ -304,9 +311,7 @@ export default function CalendarPage() {
     <div className="flex flex-column gap-3">
       <div className="flex align-items-center justify-content-between">
         <h2 style={{ margin: 0 }}>Calendrier</h2>
-        <div className="muted">
-          <small>Clique sur un jour → popup réservation (15-19 ou 21-01). Clique sur un événement → détail.</small>
-        </div>
+        
       </div>
 
       <div className="card">
@@ -326,6 +331,7 @@ export default function CalendarPage() {
           locale="fr"
           firstDay={1}
           nextDayThreshold="02:00:00" 
+          eventDisplay="block"
           dateClick={onDateClick}
           eventClick={onEventClick}
           events={events}
